@@ -1,0 +1,43 @@
+name: Lido Safety Check (Read-Only)
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  safety-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Production tip: pin third-party actions to full 40-char commit SHAs before enabling on org repos.
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+      - name: Run single block-pinned live mainnet scan and render all outputs
+        # Note: --strict exits 1 (WARN) or 2 (CRITICAL) — e.g. exit 2 when ConsolidationGateway < 5% remaining.
+        # Omit --strict on the render steps or add continue-on-error if you want green CI while still uploading alerts.
+        run: |
+          mkdir -p snapshots
+          node dist/src/cli.js scan --format json --out snapshots/latest.json
+          node dist/src/cli.js scan --from-snapshot snapshots/latest.json --format html --out snapshots/latest.html
+          node dist/src/cli.js scan --from-snapshot snapshots/latest.json --format prometheus --out snapshots/latest.prom
+          node dist/src/cli.js scan --from-snapshot snapshots/latest.json --format text --strict
+
+      - name: Upload snapshot artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lido-safety-snapshot
+          path: snapshots/
+          retention-days: 14

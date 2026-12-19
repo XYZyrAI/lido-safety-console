@@ -1,0 +1,62 @@
+{
+  "name": "lido-safety-console",
+  "version": "0.1.0",
+  "description": "Read-only, zero-key safety telemetry console for Lido v4.1.0 (CircuitBreaker, LIP-37 EDF, OracleReportSanityChecker, Pectra Gateways, Dual Governance).",
+  "license": "MIT",
+  "author": "XYZyrAI <zyrathegreat@proton.me> (https://github.com/XYZyrAI)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/XYZyrAI/lido-safety-console.git"
+  },
+  "homepage": "https://github.com/XYZyrAI/lido-safety-console#readme",
+  "bugs": {
+    "url": "https://github.com/XYZyrAI/lido-safety-console/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "lido-safety-console": "./dist/src/cli.js"
+  },
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist/src",
+    "templates",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test dist/test/math.test.js dist/test/security.test.js",
+    "test:live": "node --test dist/test/live.mainnet.test.js",
+    "test:all": "node --test dist/test/math.test.js dist/test/security.test.js dist/test/live.mainnet.test.js",
+    "scan": "node dist/src/cli.js scan"
+  },
+  "dependencies": {
+    "viem": "^2.38.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  },
+  "keywords": [
+    "lido",
+    "ethereum",
+    "monitoring",
+    "circuit-breaker",
+    "pectra",
+    "prometheus",
+    "security",
+    "read-only"
+  ]
+}

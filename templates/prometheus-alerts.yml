@@ -1,0 +1,129 @@
+groups:
+  - name: lido_safety_console
+    rules:
+      - alert: LidoCircuitBreakerTargetPaused
+        expr: lido_safety_cb_paused_targets_count > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Lido CircuitBreaker reports {{ $value }} paused target(s) on {{ $labels.breaker }}"
+          description: "Inspect lido-safety-console snapshot immediately to identify paused contracts and pause expiry."
+
+      # Heartbeat remaining seconds MUST be the left operand of `and` so {{ $value }} reports seconds remaining.
+      - alert: LidoCircuitBreakerPauserHeartbeatExpiringSoon
+        expr: lido_safety_cb_pauser_heartbeat_remaining_seconds < 604800 and lido_safety_cb_pauser_pausable_count > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CircuitBreaker pauser {{ $labels.label }} heartbeat < 7d"
+          description: "Only {{ $value }} seconds remaining before {{ $labels.pauser }} loses pause authority."
+
+      - alert: LidoCircuitBreakerPauserHeartbeatCritical
+        expr: lido_safety_cb_pauser_heartbeat_remaining_seconds < 172800 and lido_safety_cb_pauser_pausable_count > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CircuitBreaker pauser {{ $labels.label }} heartbeat < 48h"
+          description: "Only {{ $value }} seconds remaining — refresh heartbeat() on {{ $labels.breaker }} before authority expires."
+
+      - alert: LidoCircuitBreakerPauserExpired
+        expr: lido_safety_cb_pauser_live == 0 and lido_safety_cb_pauser_pausable_count > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CircuitBreaker pauser {{ $labels.label }} heartbeat EXPIRED"
+          description: "Pauser {{ $labels.pauser }} on {{ $labels.breaker }} is no longer live (blockTimestamp >= heartbeatExpiry)."
+
+      - alert: LidoGatewayPaused
+        expr: lido_safety_gateway_paused == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Lido Pectra gateway {{ $labels.gateway }} is paused"
+
+      # Tip: configure an Alertmanager inhibit_rule suppressing LidoGatewayQuotaLow when LidoGatewayQuotaCritical fires for the same gateway.
+      - alert: LidoGatewayQuotaLow
+        expr: lido_safety_gateway_limit_remaining_percent < 10 and lido_safety_gateway_unlimited == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Lido gateway {{ $labels.gateway }} below 10% remaining ({{ $value }}%)"
+
+      - alert: LidoGatewayQuotaCritical
+        expr: lido_safety_gateway_limit_remaining_percent < 5 and lido_safety_gateway_unlimited == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Lido gateway {{ $labels.gateway }} below 5% remaining ({{ $value }}%)"
+
+      - alert: LidoConsolidationChurnAdjustedBreach
+        expr: lido_safety_orsc_consolidation_adjusted_headroom_eth_per_day < 0
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "OracleReportSanityChecker consolidation headroom negative even after APR slack"
+
+      - alert: LidoEdfUnlistedInstanceDetected
+        expr: lido_safety_edf_instances_count{registry_status="unlisted_in_docs"} > 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} DelegationFactory instance(s) not listed in core/deployed-mainnet.json"
+          description: "Neutral telemetry (often smoke tests or reserves) — verify owner address before silencing."
+
+      - alert: LidoEdfDelegateLowGas
+        expr: lido_safety_edf_low_gas_delegates_count > 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} active LIP-37 EDF delegate(s) below 0.05 ETH gas balance"
+
+      - alert: LidoWithdrawalQueueBunkerOrPaused
+        expr: lido_safety_wq_paused == 1 or lido_safety_wq_bunker_mode == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Lido WithdrawalQueue is paused or in Bunker mode"
+
+      - alert: LidoDualGovernanceNonNormal
+        expr: lido_safety_dual_governance_effective_state != 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Lido DualGovernance effective state changed to {{ $value }}"
+
+      - alert: LidoTimelockEmergencyMode
+        expr: lido_safety_timelock_emergency_mode == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "EmergencyProtectedTimelock emergency mode is active"
+
+      - alert: LidoSafetyScanReorgDetected
+        expr: lido_safety_scan_reorg_detected == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Block hash changed mid-scan (reorg or RPC skew)"
+
+      - alert: LidoSafetyScanHashUnverified
+        expr: lido_safety_scan_hash_verified == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Post-scan block hash verification failed or returned empty hash"
