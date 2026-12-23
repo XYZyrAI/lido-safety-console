@@ -37,4 +37,4 @@
 
 ## Reporting Issues
 
-Report security issues privately via email to `zyrathegreat@proton.me` (GitHub: `https://github.com/XYZyrAI`).
+Report security issues privately via GitHub Security Advisories on this repository (GitHub: `https://github.com/XYZyrAI`).

@@ -88,4 +88,4 @@ Captured on Ethereum Mainnet block **`#26664642`** (`0x4fb8…e165`, `pinnedAtBl
 
 ## License
 
-MIT License — Copyright (c) 2026 XYZyrAI (`zyrathegreat@proton.me`, `https://github.com/XYZyrAI`).
+MIT License — Copyright (c) 2026 XYZyrAI (`https://github.com/XYZyrAI`).

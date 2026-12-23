@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Read-only, zero-key safety telemetry console for Lido v4.1.0 (CircuitBreaker, LIP-37 EDF, OracleReportSanityChecker, Pectra Gateways, Dual Governance).",
   "license": "MIT",
-  "author": "XYZyrAI <zyrathegreat@proton.me> (https://github.com/XYZyrAI)",
+  "author": "XYZyrAI (https://github.com/XYZyrAI)",
   "repository": {
     "type": "git",
     "url": "https://github.com/XYZyrAI/lido-safety-console.git"
